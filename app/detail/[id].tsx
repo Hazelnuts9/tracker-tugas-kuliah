@@ -89,8 +89,14 @@ export default function DetailTugas() {
         // Web: alamat file berupa blob, bisa dibuka langsung di tab baru
         await Linking.openURL(file.uri);
       }
-    } catch {
-      tampilkanPesan("Gagal membuka", "File ini tidak bisa dibuka.");
+    } catch (error) {
+      // Tampilkan penyebab asli supaya mudah dilacak
+      const detail = error instanceof Error ? error.message : String(error);
+      console.log("Gagal membuka lampiran:", file.uri, error);
+      tampilkanPesan(
+        "Gagal membuka",
+        `File ini tidak bisa dibuka.\n\n${detail}`,
+      );
     }
   }
 
