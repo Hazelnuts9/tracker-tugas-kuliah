@@ -177,6 +177,11 @@ export function TugasProvider({ children }: { children: ReactNode }) {
   }
 
   function hapusTugas(id: string) {
+    // Kalau tugas punya event di kalender HP, hapus juga event-nya
+    const tugas = daftarTugas.find((t) => t.id === id);
+    if (tugas?.eventKalenderId) {
+      hapusEventKalender(tugas.eventKalenderId);
+    }
     setDaftarTugas(daftarTugas.filter((t) => t.id !== id));
   }
 
