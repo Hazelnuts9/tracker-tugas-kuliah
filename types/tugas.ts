@@ -1,3 +1,5 @@
+import type { Lampiran } from "./lampiran";
+
 export type StatusTugas = "belum" | "proses" | "selesai";
 
 export interface Tugas {
@@ -6,4 +8,5 @@ export interface Tugas {
   matkul: string;
   deadline: string;
   status: StatusTugas;
+  lampiran?: Lampiran[];
 }
