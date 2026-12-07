@@ -1,14 +1,25 @@
 import { styles } from "@/app/constants/styles";
 import AddToCalendarButton from "@/components/AddToCalenderButton";
 import { useTugas } from "@/context/TugasContext";
+import type { Lampiran } from "@/types/lampiran";
 import {
   getDeadlineColor,
   getStatusColor,
   getStatusLabel,
 } from "@/utils/status";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import * as Sharing from "expo-sharing";
 import { useEffect, useState } from "react";
-import { Alert, Linking, Platform, Pressable, Text, View } from "react-native";
+import {
+  Alert,
+  Image,
+  Linking,
+  Modal,
+  Platform,
+  Pressable,
+  Text,
+  View,
+} from "react-native";
 
 function formatUkuran(size?: number) {
   if (!size) return "Ukuran tidak diketahui";
@@ -17,17 +28,15 @@ function formatUkuran(size?: number) {
   return `${(size / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-// Buka file lampiran dengan aplikasi bawaan perangkat (atau tab baru di web)
-async function bukaLampiran(uri: string) {
-  try {
-    await Linking.openURL(uri);
-  } catch {
-    const pesan = "File ini tidak bisa dibuka langsung dari aplikasi.";
-    if (Platform.OS === "web") {
-      window.alert(pesan);
-    } else {
-      Alert.alert("Gagal membuka", pesan);
-    }
+function adalahGambar(file: Lampiran) {
+  return file.mimeType?.startsWith("image/") ?? false;
+}
+
+function tampilkanPesan(judul: string, pesan: string) {
+  if (Platform.OS === "web") {
+    window.alert(`${judul}\n${pesan}`);
+  } else {
+    Alert.alert(judul, pesan);
   }
 }
 
@@ -40,6 +49,8 @@ export default function DetailTugas() {
 
   // State: apakah tombol hapus sudah ditekan sekali (minta konfirmasi)
   const [konfirmasiHapus, setKonfirmasiHapus] = useState(false);
+  // State: gambar lampiran yang sedang diperbesar (null = tertutup)
+  const [gambarTerbuka, setGambarTerbuka] = useState<string | null>(null);
 
   const tugas = daftarTugas.find((t) => t.id === id);
 
@@ -60,6 +71,27 @@ export default function DetailTugas() {
   function hapus() {
     hapusTugas(id);
     kembali();
+  }
+
+  // Gambar: pratinjau di dalam aplikasi. File lain: menu buka/bagikan bawaan HP
+  async function bukaLampiran(file: Lampiran) {
+    if (adalahGambar(file)) {
+      setGambarTerbuka(file.uri);
+      return;
+    }
+    try {
+      if (await Sharing.isAvailableAsync()) {
+        await Sharing.shareAsync(file.uri, {
+          mimeType: file.mimeType,
+          dialogTitle: file.name,
+        });
+      } else {
+        // Web: alamat file berupa blob, bisa dibuka langsung di tab baru
+        await Linking.openURL(file.uri);
+      }
+    } catch {
+      tampilkanPesan("Gagal membuka", "File ini tidak bisa dibuka.");
+    }
   }
 
   if (!tugas) {
@@ -103,7 +135,7 @@ export default function DetailTugas() {
           </Text>
         </View>
 
-        {/* Daftar lampiran: ketuk untuk membuka */}
+        {/* Daftar lampiran: gambar tampil sebagai pratinjau, ketuk untuk membuka */}
         {tugas.lampiran && tugas.lampiran.length > 0 ? (
           <View style={{ marginTop: 12 }}>
             <Text style={styles.subJudul}>
@@ -112,7 +144,7 @@ export default function DetailTugas() {
             {tugas.lampiran.map((file, index) => (
               <Pressable
                 key={`${file.uri}-${index}`}
-                onPress={() => bukaLampiran(file.uri)}
+                onPress={() => bukaLampiran(file)}
                 style={({ pressed }) => ({
                   backgroundColor: "#eef2ff",
                   borderRadius: 10,
@@ -121,6 +153,18 @@ export default function DetailTugas() {
                   opacity: pressed ? 0.6 : 1,
                 })}
               >
+                {adalahGambar(file) ? (
+                  <Image
+                    source={{ uri: file.uri }}
+                    style={{
+                      width: "100%",
+                      height: 140,
+                      borderRadius: 8,
+                      marginBottom: 8,
+                    }}
+                    resizeMode="cover"
+                  />
+                ) : null}
                 <Text
                   style={{ fontWeight: "600", color: "#3730a3" }}
                   numberOfLines={1}
@@ -128,7 +172,10 @@ export default function DetailTugas() {
                   {file.name}
                 </Text>
                 <Text style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>
-                  {formatUkuran(file.size)} · ketuk untuk membuka
+                  {formatUkuran(file.size)} ·{" "}
+                  {adalahGambar(file)
+                    ? "ketuk untuk memperbesar"
+                    : "ketuk untuk membuka"}
                 </Text>
               </Pressable>
             ))}
@@ -169,6 +216,36 @@ export default function DetailTugas() {
       >
         <Text style={styles.tombolText}>Kembali</Text>
       </Pressable>
+
+      {/* Pratinjau gambar layar penuh: ketuk di mana saja untuk menutup */}
+      <Modal
+        visible={gambarTerbuka !== null}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setGambarTerbuka(null)}
+      >
+        <Pressable
+          onPress={() => setGambarTerbuka(null)}
+          style={{
+            flex: 1,
+            backgroundColor: "rgba(0,0,0,0.9)",
+            justifyContent: "center",
+            alignItems: "center",
+            padding: 16,
+          }}
+        >
+          {gambarTerbuka ? (
+            <Image
+              source={{ uri: gambarTerbuka }}
+              style={{ width: "100%", height: "80%" }}
+              resizeMode="contain"
+            />
+          ) : null}
+          <Text style={{ color: "#fff", marginTop: 12 }}>
+            Ketuk untuk menutup
+          </Text>
+        </Pressable>
+      </Modal>
     </View>
   );
 }
