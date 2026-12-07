@@ -353,7 +353,12 @@ export default function Index() {
                   </Text>
                 </View>
               </View>
-              <Text style={styles.matkul}>📚 {item.matkul}</Text>
+              <Text style={styles.matkul}>
+                📚 {item.matkul}
+                {item.lampiran && item.lampiran.length > 0
+                  ? `  ·  📎 ${item.lampiran.length}`
+                  : ""}
+              </Text>
               <View style={styles.deadlineRow}>
                 <Text style={styles.deadline}>📅 {item.deadline}</Text>
                 {!selesai ? (

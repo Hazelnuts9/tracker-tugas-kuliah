@@ -8,7 +8,28 @@ import {
 } from "@/utils/status";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Alert, Linking, Platform, Pressable, Text, View } from "react-native";
+
+function formatUkuran(size?: number) {
+  if (!size) return "Ukuran tidak diketahui";
+  if (size < 1024) return `${size} B`;
+  if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`;
+  return `${(size / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+// Buka file lampiran dengan aplikasi bawaan perangkat (atau tab baru di web)
+async function bukaLampiran(uri: string) {
+  try {
+    await Linking.openURL(uri);
+  } catch {
+    const pesan = "File ini tidak bisa dibuka langsung dari aplikasi.";
+    if (Platform.OS === "web") {
+      window.alert(pesan);
+    } else {
+      Alert.alert("Gagal membuka", pesan);
+    }
+  }
+}
 
 export default function DetailTugas() {
   const router = useRouter();
@@ -81,6 +102,38 @@ export default function DetailTugas() {
             {getStatusLabel(tugas.status)}
           </Text>
         </View>
+
+        {/* Daftar lampiran: ketuk untuk membuka */}
+        {tugas.lampiran && tugas.lampiran.length > 0 ? (
+          <View style={{ marginTop: 12 }}>
+            <Text style={styles.subJudul}>
+              📎 Lampiran ({tugas.lampiran.length})
+            </Text>
+            {tugas.lampiran.map((file, index) => (
+              <Pressable
+                key={`${file.uri}-${index}`}
+                onPress={() => bukaLampiran(file.uri)}
+                style={({ pressed }) => ({
+                  backgroundColor: "#eef2ff",
+                  borderRadius: 10,
+                  padding: 10,
+                  marginBottom: 8,
+                  opacity: pressed ? 0.6 : 1,
+                })}
+              >
+                <Text
+                  style={{ fontWeight: "600", color: "#3730a3" }}
+                  numberOfLines={1}
+                >
+                  {file.name}
+                </Text>
+                <Text style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>
+                  {formatUkuran(file.size)} · ketuk untuk membuka
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        ) : null}
 
         {/* Tombol kalender disembunyikan kalau tugas sudah selesai */}
         {tugas.status !== "selesai" ? (
