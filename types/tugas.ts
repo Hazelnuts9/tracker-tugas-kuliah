@@ -9,4 +9,5 @@ export interface Tugas {
   deadline: string;
   status: StatusTugas;
   lampiran?: Lampiran[];
+  eventKalenderId?: string;
 }

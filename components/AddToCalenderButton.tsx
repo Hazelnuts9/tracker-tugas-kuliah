@@ -1,11 +1,11 @@
 import { useState } from "react";
 import {
-    ActivityIndicator,
-    Alert,
-    Platform,
-    Pressable,
-    StyleSheet,
-    Text,
+  ActivityIndicator,
+  Alert,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
 } from "react-native";
 import { tambahDeadlineKeKalender } from "../services/kalender";
 
@@ -13,6 +13,8 @@ type Props = {
   judul: string;
   deadline: Date | string | number;
   catatan?: string;
+  // Dipanggil saat event berhasil dibuat di kalender HP (membawa ID event)
+  onBerhasil?: (eventId: string) => void;
 };
 
 // Alert.alert tidak jalan di web, jadi pakai window.alert di sana
@@ -28,6 +30,7 @@ export default function AddToCalendarButton({
   judul,
   deadline,
   catatan,
+  onBerhasil,
 }: Props) {
   const [loading, setLoading] = useState(false);
 
@@ -39,6 +42,9 @@ export default function AddToCalendarButton({
         deadline,
         catatan,
       });
+      if (hasil.ok && hasil.eventId) {
+        onBerhasil?.(hasil.eventId);
+      }
       tampilkanPesan(hasil.ok ? "Berhasil" : "Gagal", hasil.pesan);
     } catch (error) {
       const pesan =

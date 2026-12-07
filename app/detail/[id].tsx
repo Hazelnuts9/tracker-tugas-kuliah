@@ -14,7 +14,8 @@ export default function DetailTugas() {
   const router = useRouter();
   // Ambil id dari URL, contoh: /detail/3 -> id = "3"
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { daftarTugas, ubahStatus, hapusTugas } = useTugas();
+  const { daftarTugas, ubahStatus, hapusTugas, simpanEventKalender } =
+    useTugas();
 
   // State: apakah tombol hapus sudah ditekan sekali (minta konfirmasi)
   const [konfirmasiHapus, setKonfirmasiHapus] = useState(false);
@@ -81,11 +82,15 @@ export default function DetailTugas() {
           </Text>
         </View>
 
-        <AddToCalendarButton
-          judul={tugas.judul}
-          deadline={tugas.deadline}
-          catatan={tugas.matkul}
-        />
+        {/* Tombol kalender disembunyikan kalau tugas sudah selesai */}
+        {tugas.status !== "selesai" ? (
+          <AddToCalendarButton
+            judul={tugas.judul}
+            deadline={tugas.deadline}
+            catatan={tugas.matkul}
+            onBerhasil={(eventId) => simpanEventKalender(tugas.id, eventId)}
+          />
+        ) : null}
       </View>
 
       <Pressable style={styles.tombol} onPress={() => ubahStatus(tugas.id)}>

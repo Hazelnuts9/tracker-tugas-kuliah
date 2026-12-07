@@ -1,7 +1,7 @@
 import * as Calendar from "expo-calendar/legacy";
 import { Linking, Platform } from "react-native";
 
-type Hasil = { ok: boolean; pesan: string };
+type Hasil = { ok: boolean; pesan: string; eventId?: string };
 
 type Params = {
   judul: string;
@@ -99,8 +99,8 @@ export async function tambahDeadlineKeKalender({
       };
     }
 
-    // 3. Buat event
-    await Calendar.createEventAsync(calendarId, {
+    // 3. Buat event, simpan ID-nya supaya bisa dihapus nanti
+    const eventId = await Calendar.createEventAsync(calendarId, {
       title: `Deadline: ${judul}`,
       notes: catatan,
       startDate: mulai,
@@ -110,8 +110,24 @@ export async function tambahDeadlineKeKalender({
       alarms: [{ relativeOffset: -60 }, { relativeOffset: -1440 }], // 1 jam dan 1 hari sebelumnya
     });
 
-    return { ok: true, pesan: "Deadline berhasil ditambahkan ke kalender." };
+    return {
+      ok: true,
+      pesan: "Deadline berhasil ditambahkan ke kalender.",
+      eventId,
+    };
   } catch {
     return { ok: false, pesan: "Gagal menambahkan event ke kalender." };
+  }
+}
+
+// Hapus event dari kalender HP (dipanggil saat tugas selesai)
+export async function hapusEventKalender(eventId: string): Promise<void> {
+  if (Platform.OS === "web") return;
+  try {
+    const { status } = await Calendar.getCalendarPermissionsAsync();
+    if (status !== "granted") return;
+    await Calendar.deleteEventAsync(eventId);
+  } catch {
+    // event sudah dihapus manual, abaikan
   }
 }

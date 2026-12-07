@@ -1,3 +1,4 @@
+import { hapusEventKalender } from "@/services/kalender";
 import { ambilTugasDariApi } from "@/services/tugasService";
 import type { Lampiran } from "@/types/lampiran";
 import { Tugas } from "@/types/tugas";
@@ -125,6 +126,7 @@ interface TugasContextType {
   ubahStatus: (id: string) => void;
   hapusTugas: (id: string) => void;
   muatDariApi: () => void;
+  simpanEventKalender: (id: string, eventId: string) => void;
 }
 
 // Papan pengumuman bersama: nilai default null
@@ -154,9 +156,23 @@ export function TugasProvider({ children }: { children: ReactNode }) {
 
   function ubahStatus(id: string) {
     setDaftarTugas(
-      daftarTugas.map((t) =>
-        t.id === id ? { ...t, status: getStatusBerikutnya(t.status) } : t,
-      ),
+      daftarTugas.map((t) => {
+        if (t.id !== id) return t;
+        const statusBaru = getStatusBerikutnya(t.status);
+        // Tugas selesai: hapus event di kalender HP, lalu lupakan ID-nya
+        if (statusBaru === "selesai" && t.eventKalenderId) {
+          hapusEventKalender(t.eventKalenderId);
+          return { ...t, status: statusBaru, eventKalenderId: undefined };
+        }
+        return { ...t, status: statusBaru };
+      }),
+    );
+  }
+
+  // Simpan ID event kalender ke tugas, supaya bisa dihapus saat selesai
+  function simpanEventKalender(id: string, eventId: string) {
+    setDaftarTugas((lama) =>
+      lama.map((t) => (t.id === id ? { ...t, eventKalenderId: eventId } : t)),
     );
   }
 
@@ -195,6 +211,7 @@ export function TugasProvider({ children }: { children: ReactNode }) {
         ubahStatus,
         hapusTugas,
         muatDariApi,
+        simpanEventKalender,
       }}
     >
       {children}
