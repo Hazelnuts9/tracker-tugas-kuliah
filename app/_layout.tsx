@@ -4,7 +4,7 @@ import { siapkanChannelAndroid } from "@/services/notifikasi";
 import * as Notifications from "expo-notifications";
 import { Href, Slot, useRouter, useSegments } from "expo-router";
 import { useEffect, useRef } from "react";
-import { ActivityIndicator, View } from "react-native";
+import { ActivityIndicator, Platform, View } from "react-native";
 
 // Atur perilaku notifikasi saat aplikasi sedang TERBUKA (foreground).
 // Wajib di luar komponen, kalau tidak banner tidak muncul.
@@ -43,7 +43,7 @@ function Guard() {
   const terakhirDiproses = useRef<string | null>(null);
 
   useEffect(() => {
-    if (isLoading) return; // Rule 1: jangan redirect saat loading
+    if (isLoading) return; // jangan redirect saat loading
     const inAuthGroup = segments[0] === "(auth)";
     if (!user && !inAuthGroup) router.replace("/(auth)/login");
     else if (user && inAuthGroup) router.replace("/");
@@ -59,8 +59,10 @@ function Guard() {
     }
   }, [user, isLoading]);
 
-  // Pasang semua pendengar notifikasi
+  // Pasang semua pendengar notifikasi (hanya Android/iOS)
   useEffect(() => {
+    if (Platform.OS === "web") return;
+
     siapkanChannelAndroid();
 
     function tangani(response: Notifications.NotificationResponse) {
