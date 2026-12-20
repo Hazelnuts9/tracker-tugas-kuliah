@@ -10,4 +10,6 @@ export interface Tugas {
   status: StatusTugas;
   lampiran?: Lampiran[];
   eventKalenderId?: string;
+  // ID notifikasi terjadwal (seperti nomor resi) supaya bisa dibatalkan saat tugas selesai/dihapus
+  notifikasiIds?: string[];
 }
