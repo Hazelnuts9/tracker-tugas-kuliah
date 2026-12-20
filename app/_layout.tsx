@@ -2,7 +2,7 @@ import { AuthProvider, useAuth } from "@/context/AuthContext";
 import { TugasProvider } from "@/context/TugasContext";
 import { siapkanChannelAndroid } from "@/services/notifikasi";
 import * as Notifications from "expo-notifications";
-import { Href, Slot, useRouter, useSegments } from "expo-router";
+import { Href, Stack, useRouter, useSegments } from "expo-router";
 import { useEffect, useRef } from "react";
 import { ActivityIndicator, Platform, View } from "react-native";
 
@@ -111,7 +111,29 @@ function Guard() {
       </View>
     );
   }
-  return <Slot />;
+  return (
+    <Stack
+      screenOptions={{
+        // iOS 26+: header transparan secara bawaan, sehingga isi layar tertarik ke bawahnya.
+        // false = isi layar otomatis mulai di bawah header.
+        headerTransparent: false,
+        headerBackButtonDisplayMode: "minimal", // hanya tanda panah, tanpa teks "(tabs)"
+      }}
+    >
+      {/* Tab dan login punya tampilan sendiri, jadi header bawaan Stack dimatikan */}
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+      <Stack.Screen name="detail/[id]" options={{ title: "Detail Tugas" }} />
+      <Stack.Screen name="tambah" options={{ title: "Tambah Tugas" }} />
+      <Stack.Screen name="dashboard" options={{ title: "Dashboard" }} />
+      <Stack.Screen name="profile" options={{ title: "Profil" }} />
+      <Stack.Screen name="push" options={{ title: "Push Token" }} />
+      <Stack.Screen
+        name="modal"
+        options={{ presentation: "modal", title: "Info" }}
+      />
+    </Stack>
+  );
 }
 
 export default function RootLayout() {
