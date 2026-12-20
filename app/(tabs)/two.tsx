@@ -1,4 +1,4 @@
-import { styles } from "@/app/constants/styles";
+import { styles } from "@/constants/styles";
 import { useTugas } from "@/context/TugasContext";
 import { getDeadlineColor, getStatusLabel } from "@/utils/status";
 import { useRouter } from "expo-router";
