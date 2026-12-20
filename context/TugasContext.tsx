@@ -1,4 +1,8 @@
 import { hapusEventKalender } from "@/services/kalender";
+import {
+  batalkanPengingatTugas,
+  jadwalkanPengingatTugas,
+} from "@/services/notifikasi";
 import { ambilTugasDariApi } from "@/services/tugasService";
 import type { Lampiran } from "@/types/lampiran";
 import { Tugas } from "@/types/tugas";
@@ -152,20 +156,52 @@ export function TugasProvider({ children }: { children: ReactNode }) {
       lampiran,
     };
     setDaftarTugas([tugasBaru, ...daftarTugas]);
+
+    // Jadwalkan pengingat, lalu simpan "nomor resi"-nya ke tugas
+    jadwalkanPengingatTugas(tugasBaru).then((ids) => {
+      if (ids.length > 0) simpanNotifikasi(tugasBaru.id, ids);
+    });
   }
 
   function ubahStatus(id: string) {
-    setDaftarTugas(
-      daftarTugas.map((t) => {
-        if (t.id !== id) return t;
-        const statusBaru = getStatusBerikutnya(t.status);
-        // Tugas selesai: hapus event di kalender HP, lalu lupakan ID-nya
-        if (statusBaru === "selesai" && t.eventKalenderId) {
-          hapusEventKalender(t.eventKalenderId);
-          return { ...t, status: statusBaru, eventKalenderId: undefined };
-        }
-        return { ...t, status: statusBaru };
-      }),
+    const tugas = daftarTugas.find((t) => t.id === id);
+    if (!tugas) return;
+    const statusBaru = getStatusBerikutnya(tugas.status);
+
+    if (statusBaru === "selesai") {
+      // Tugas selesai: batalkan pengingat & hapus event kalender
+      batalkanPengingatTugas(tugas.id, tugas.notifikasiIds);
+      if (tugas.eventKalenderId) hapusEventKalender(tugas.eventKalenderId);
+      setDaftarTugas((lama) =>
+        lama.map((t) =>
+          t.id === id
+            ? {
+                ...t,
+                status: statusBaru,
+                eventKalenderId: undefined,
+                notifikasiIds: undefined,
+              }
+            : t,
+        ),
+      );
+      return;
+    }
+
+    // Keluar dari "selesai" (siklus status): jadwalkan pengingat lagi
+    if (tugas.status === "selesai") {
+      jadwalkanPengingatTugas(tugas).then((ids) => {
+        if (ids.length > 0) simpanNotifikasi(id, ids);
+      });
+    }
+    setDaftarTugas((lama) =>
+      lama.map((t) => (t.id === id ? { ...t, status: statusBaru } : t)),
+    );
+  }
+
+  // Simpan ID notifikasi ke tugas, supaya bisa dibatalkan nanti
+  function simpanNotifikasi(id: string, ids: string[]) {
+    setDaftarTugas((lama) =>
+      lama.map((t) => (t.id === id ? { ...t, notifikasiIds: ids } : t)),
     );
   }
 
@@ -182,6 +218,8 @@ export function TugasProvider({ children }: { children: ReactNode }) {
     if (tugas?.eventKalenderId) {
       hapusEventKalender(tugas.eventKalenderId);
     }
+    // Batalkan juga pengingat notifikasinya
+    batalkanPengingatTugas(id, tugas?.notifikasiIds);
     setDaftarTugas(daftarTugas.filter((t) => t.id !== id));
   }
 
