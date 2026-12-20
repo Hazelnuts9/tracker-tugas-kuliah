@@ -4,7 +4,7 @@ import { siapkanChannelAndroid } from "@/services/notifikasi";
 import * as Notifications from "expo-notifications";
 import { Href, Slot, useRouter, useSegments } from "expo-router";
 import { useEffect, useRef } from "react";
-import { ActivityIndicator, View } from "react-native";
+import { ActivityIndicator, Platform, View } from "react-native";
 
 // Atur perilaku notifikasi saat aplikasi sedang TERBUKA (foreground).
 // Wajib di luar komponen, kalau tidak banner tidak muncul.
@@ -61,6 +61,7 @@ function Guard() {
 
   // Pasang semua pendengar notifikasi
   useEffect(() => {
+    if (Platform.OS === "web") return; // notifikasi native tidak ada di web
     siapkanChannelAndroid();
 
     function tangani(response: Notifications.NotificationResponse) {

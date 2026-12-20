@@ -1,7 +1,7 @@
-import { View, Text, Pressable } from "react-native";
-import { useRouter } from "expo-router";
-import { styles } from "@/app/constants/styles";
+import { styles } from "@/constants/styles";
 import { useTugas } from "@/context/TugasContext";
+import { useRouter } from "expo-router";
+import { Pressable, Text, View } from "react-native";
 
 export default function Dashboard() {
   const router = useRouter();
@@ -25,10 +25,15 @@ export default function Dashboard() {
 
       <View style={styles.card}>
         <Text style={styles.matkul}>Belum selesai</Text>
-        <Text style={[styles.statAngka, { color: "#ef4444" }]}>{belumSelesai}</Text>
+        <Text style={[styles.statAngka, { color: "#ef4444" }]}>
+          {belumSelesai}
+        </Text>
       </View>
 
-      <Pressable style={[styles.tombol, styles.tombolSekunder]} onPress={() => router.back()}>
+      <Pressable
+        style={[styles.tombol, styles.tombolSekunder]}
+        onPress={() => router.back()}
+      >
         <Text style={styles.tombolText}>Kembali</Text>
       </Pressable>
     </View>
