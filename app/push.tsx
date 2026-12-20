@@ -1,4 +1,4 @@
-import { styles } from "@/app/constants/styles";
+import { styles } from "@/constants/styles";
 import {
   batalkanAlarmHarian,
   fetchDevicePushToken,
@@ -10,12 +10,20 @@ import {
 import * as Clipboard from "expo-clipboard";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, ScrollView, Text, Pressable, View } from "react-native";
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+} from "react-native";
 
 export default function PushScreen() {
   const router = useRouter();
   const [token, setToken] = useState<string | null>(null);
-  const [pesan, setPesan] = useState("Tekan tombol untuk mengambil push token.");
+  const [pesan, setPesan] = useState(
+    "Tekan tombol untuk mengambil push token.",
+  );
   const [memuat, setMemuat] = useState(false);
   const [terjadwal, setTerjadwal] = useState(0);
 
@@ -72,7 +80,10 @@ export default function PushScreen() {
   }
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={{ paddingTop: 40, paddingBottom: 40 }}>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={{ paddingTop: 40, paddingBottom: 40 }}
+    >
       <View style={styles.card}>
         <Text style={styles.detailJudul}>🔔 Push Token</Text>
         <Text style={styles.detailBaris}>{pesan}</Text>
@@ -81,7 +92,9 @@ export default function PushScreen() {
             {token}
           </Text>
         ) : null}
-        <Text style={styles.detailBaris}>Notifikasi terjadwal: {terjadwal}</Text>
+        <Text style={styles.detailBaris}>
+          Notifikasi terjadwal: {terjadwal}
+        </Text>
       </View>
 
       <Pressable style={styles.tombol} onPress={ambilToken} disabled={memuat}>
@@ -105,14 +118,25 @@ export default function PushScreen() {
       <Pressable style={styles.tombol} onPress={aktifkanAlarm}>
         <Text style={styles.tombolText}>Aktifkan Alarm Harian 19.00</Text>
       </Pressable>
-      <Pressable style={[styles.tombol, styles.tombolSekunder]} onPress={matikanAlarm}>
+      <Pressable
+        style={[styles.tombol, styles.tombolSekunder]}
+        onPress={matikanAlarm}
+      >
         <Text style={styles.tombolText}>Matikan Alarm Harian</Text>
       </Pressable>
-      <Pressable style={[styles.tombol, styles.tombolBahaya]} onPress={hapusSemua}>
-        <Text style={styles.tombolText}>Batalkan Semua Notifikasi Terjadwal</Text>
+      <Pressable
+        style={[styles.tombol, styles.tombolBahaya]}
+        onPress={hapusSemua}
+      >
+        <Text style={styles.tombolText}>
+          Batalkan Semua Notifikasi Terjadwal
+        </Text>
       </Pressable>
 
-      <Pressable style={[styles.tombol, styles.tombolSekunder]} onPress={() => router.back()}>
+      <Pressable
+        style={[styles.tombol, styles.tombolSekunder]}
+        onPress={() => router.back()}
+      >
         <Text style={styles.tombolText}>Kembali</Text>
       </Pressable>
     </ScrollView>

@@ -61,7 +61,7 @@ function Guard() {
 
   // Pasang semua pendengar notifikasi (hanya Android/iOS)
   useEffect(() => {
-    if (Platform.OS === "web") return;
+    if (Platform.OS === "web") return; // notifikasi native tidak ada di web
 
     siapkanChannelAndroid();
 
