@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "313920249797",
+    "project_id": "cd6mbl",
+    "storage_bucket": "cd6mbl.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:313920249797:android:6ec260677db61bef3e75ac",
+        "android_client_info": {
+          "package_name": "com.hazh.codelabmobile6"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAdSaCVZGJSm6WI8F1vY4TBjcp_1CrOp_M"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:313920249797:android:9877419ba878e9703e75ac",
+        "android_client_info": {
+          "package_name": "com.hazh.trackertugaskuliah"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAdSaCVZGJSm6WI8F1vY4TBjcp_1CrOp_M"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
