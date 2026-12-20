@@ -99,6 +99,17 @@ async function handleLogout() {
         </View>
       </View>
 
+      {/* Pengaturan notifikasi */}
+      <Pressable
+        style={({ pressed }) => [s.kartu, { opacity: pressed ? 0.6 : 1 }]}
+        onPress={() => router.push("/push")}
+      >
+        <Text style={s.judulKartu}>🔔 Notifikasi & Push Token</Text>
+        <Text style={s.keterangan}>
+          Ambil token, uji notifikasi, atur alarm harian
+        </Text>
+      </Pressable>
+
       {/* Logout */}
       <Pressable
         style={({ pressed }) => [
