@@ -17,6 +17,7 @@ import {
   Modal,
   Platform,
   Pressable,
+  ScrollView,
   Text,
   View,
 } from "react-native";
@@ -115,7 +116,10 @@ export default function DetailTugas() {
   }
 
   return (
-    <View style={styles.container}>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={{ paddingBottom: 40 }}
+    >
       <View style={styles.card}>
         <Text style={styles.detailJudul}>{tugas.judul}</Text>
         <Text style={styles.detailBaris}>Mata kuliah: {tugas.matkul}</Text>
@@ -172,7 +176,7 @@ export default function DetailTugas() {
                   />
                 ) : null}
                 <Text
-                  style={{ fontWeight: "600", color: "#3730a3" }}
+                  style={{ fontWeight: "600", color: "#1d2b64" }}
                   numberOfLines={1}
                 >
                   {file.name}
@@ -189,7 +193,7 @@ export default function DetailTugas() {
         ) : null}
 
         {/* Tombol kalender disembunyikan kalau tugas sudah selesai */}
-        {tugas.status !== "selesai" ? (
+        {tugas.status !== "selesai" && !tugas.eventKalenderId ? (
           <AddToCalendarButton
             judul={tugas.judul}
             deadline={tugas.deadline}
@@ -252,6 +256,6 @@ export default function DetailTugas() {
           </Text>
         </Pressable>
       </Modal>
-    </View>
+    </ScrollView>
   );
 }

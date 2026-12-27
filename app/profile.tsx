@@ -2,10 +2,13 @@ import { useAuth } from "@/context/AuthContext";
 import { useTugas } from "@/context/TugasContext";
 import { supabase } from "@/lib/supabase";
 import { daftarStatus, getStatusColor, getStatusLabel } from "@/utils/status";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
+  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -43,6 +46,44 @@ export default function Profile() {
           ? "Sudah lebih dari separuh, lanjutkan! 💪"
           : "Ayo mulai dicicil pelan-pelan 🚀";
 
+  // Foto profil disimpan di HP, terpisah untuk tiap akun
+  const [foto, setFoto] = useState<string | null>(null);
+  const [pesanFoto, setPesanFoto] = useState("");
+  const kunciFoto = `foto-profil:${user?.id ?? "tamu"}`;
+
+  useEffect(() => {
+    AsyncStorage.getItem(kunciFoto)
+      .then(setFoto)
+      .catch(() => setPesanFoto("Foto tersimpan gagal dimuat"));
+  }, [kunciFoto]);
+
+  async function ubahFoto() {
+    setPesanFoto("");
+    try {
+      const hasil = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images"],
+        allowsEditing: true,
+        aspect: [4, 5],
+        quality: 0.3,
+        base64: true,
+      });
+      if (hasil.canceled) return;
+      const aset = hasil.assets[0];
+      const uri = aset.base64
+        ? `data:${aset.mimeType ?? "image/jpeg"};base64,${aset.base64}`
+        : aset.uri;
+      await AsyncStorage.setItem(kunciFoto, uri);
+      setFoto(uri);
+    } catch {
+      setPesanFoto("Foto gagal disimpan. Coba foto yang lebih kecil.");
+    }
+  }
+
+  async function hapusFoto() {
+    await AsyncStorage.removeItem(kunciFoto);
+    setFoto(null);
+  }
+
 async function handleLogout() {
   if (keluar) return;
   setKeluar(true);
@@ -55,62 +96,86 @@ async function handleLogout() {
 }
 
   return (
-    <ScrollView style={s.container} contentContainerStyle={s.content}>
-      <Pressable onPress={() => router.back()} style={s.back}>
-        <Text style={s.backText}>← Kembali</Text>
-      </Pressable>
-
-      {/* Identitas */}
-      <View style={s.kartu}>
-        <View style={s.avatar}>
-          <Text style={s.avatarText}>{inisial}</Text>
+    <ScrollView style={s.layar} contentContainerStyle={s.isi}>
+      {/* Kartu identitas ala kartu mahasiswa */}
+      <View style={s.ktm}>
+        <View style={s.ktmAtas}>
+          <Pressable onPress={ubahFoto} accessibilityLabel="Ubah foto profil">
+            <View style={s.foto}>
+              {foto ? (
+                <Image source={{ uri: foto }} style={s.gambar} />
+              ) : (
+                <Text style={s.inisial}>{inisial}</Text>
+              )}
+            </View>
+            <Text style={s.ubah}>Ubah foto</Text>
+          </Pressable>
+          <View style={{ flex: 1 }}>
+            <Text style={s.nama} numberOfLines={2}>
+              {nama}
+            </Text>
+            <Text style={s.email} numberOfLines={1}>
+              {email}
+            </Text>
+          </View>
         </View>
-        <Text style={s.nama}>{nama}</Text>
-        <Text style={s.email}>{email}</Text>
+        <View style={s.stabilo}>
+          <Text style={s.pesan}>{pesanProgres}</Text>
+        </View>
       </View>
 
-      {/* Progres keseluruhan */}
+      {pesanFoto !== "" ? <Text style={s.galat}>{pesanFoto}</Text> : null}
+      {foto ? (
+        <Pressable onPress={hapusFoto}>
+          <Text style={s.kecil}>Hapus foto profil</Text>
+        </Pressable>
+      ) : null}
+
       <View style={s.kartu}>
-        <Text style={s.judulKartu}>Progres Keseluruhan</Text>
-        <Text style={s.persen}>{persen}%</Text>
-        <View style={s.barLatar}>
-          <View style={[s.barIsi, { width: `${persen}%` }]} />
+        <View style={s.baris}>
+          <Text style={s.judul}>Progres semua tugas</Text>
+          <Text style={s.persen}>{persen}%</Text>
         </View>
-        <Text style={s.keterangan}>
+        {/* Satu kotak mewakili 10% */}
+        <View style={s.petak}>
+          {Array.from({ length: 10 }, (_, i) => (
+            <View
+              key={i}
+              style={[s.kotak, i < Math.floor(persen / 10) && s.kotakIsi]}
+            />
+          ))}
+        </View>
+        <Text style={s.kecil}>
           {selesai} dari {total} tugas selesai
         </Text>
-        <Text style={s.pesan}>{pesanProgres}</Text>
-
-        <View style={s.baris}>
-          {daftarStatus.map((st) => {
-            const jumlah = daftarTugas.filter((t) => t.status === st).length;
-            return (
-              <View
-                key={st}
-                style={[s.item, { borderBottomColor: getStatusColor(st) }]}
-              >
-                <Text style={[s.itemAngka, { color: getStatusColor(st) }]}>
-                  {jumlah}
-                </Text>
-                <Text style={s.itemLabel}>{getStatusLabel(st)}</Text>
-              </View>
-            );
-          })}
-        </View>
       </View>
 
-      {/* Pengaturan notifikasi */}
+      <View style={[s.kartu, s.baris]}>
+        {daftarStatus.map((st) => (
+          <View key={st} style={s.kolom}>
+            <Text style={[s.angka, { color: getStatusColor(st) }]}>
+              {daftarTugas.filter((x) => x.status === st).length}
+            </Text>
+            <Text style={s.kecil}>{getStatusLabel(st)}</Text>
+          </View>
+        ))}
+      </View>
+
       <Pressable
-        style={({ pressed }) => [s.kartu, { opacity: pressed ? 0.6 : 1 }]}
+        style={({ pressed }) => [s.kartu, pressed && { opacity: 0.6 }]}
         onPress={() => router.push("/push")}
       >
-        <Text style={s.judulKartu}>🔔 Notifikasi & Push Token</Text>
-        <Text style={s.keterangan}>
-          Ambil token, uji notifikasi, atur alarm harian
-        </Text>
+        <View style={s.baris}>
+          <View style={{ flex: 1 }}>
+            <Text style={s.judul}>Notifikasi dan push token</Text>
+            <Text style={s.kecil}>
+              Ambil token, uji notifikasi, atur alarm harian
+            </Text>
+          </View>
+          <Text style={s.panah}>›</Text>
+        </View>
       </Pressable>
 
-      {/* Logout */}
       <Pressable
         style={({ pressed }) => [
           s.logout,
@@ -120,7 +185,7 @@ async function handleLogout() {
         disabled={keluar}
       >
         {keluar ? (
-          <ActivityIndicator color="#fff" />
+          <ActivityIndicator color="#dc2626" />
         ) : (
           <Text style={s.logoutText}>Keluar</Text>
         )}
@@ -130,66 +195,55 @@ async function handleLogout() {
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#f1f2ff" },
-  content: { padding: 20, paddingTop: 50, gap: 16 },
-  back: { alignSelf: "flex-start", paddingVertical: 6 },
-  backText: { color: "#3730a3", fontSize: 15, fontWeight: "600" },
-  kartu: {
-    backgroundColor: "#fff",
-    borderRadius: 16,
-    padding: 20,
-    alignItems: "center",
-    shadowColor: "#000",
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 2,
-  },
-  avatar: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: "#3730d9",
+  layar: { flex: 1, backgroundColor: "#f3f4f8" },
+  isi: { padding: 16, paddingBottom: 40, gap: 12 },
+  ktm: { backgroundColor: "#1d2b64", borderRadius: 22, overflow: "hidden" },
+  ktmAtas: { flexDirection: "row", gap: 16, padding: 20, alignItems: "center" },
+  foto: {
+    width: 72,
+    height: 88,
+    borderRadius: 14,
+    backgroundColor: "#ffffff",
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 12,
-  },
-  avatarText: { color: "#fff", fontSize: 34, fontWeight: "700" },
-  nama: { fontSize: 22, fontWeight: "700", color: "#0f172a" },
-  email: { fontSize: 14, color: "#64748b", marginTop: 2 },
-  judulKartu: { fontSize: 14, fontWeight: "600", color: "#475569" },
-  persen: {
-    fontSize: 56,
-    fontWeight: "800",
-    color: "#3730d9",
-    marginVertical: 4,
-  },
-  barLatar: {
-    width: "100%",
-    height: 12,
-    borderRadius: 999,
-    backgroundColor: "#e2e8f0",
     overflow: "hidden",
   },
-  barIsi: { height: "100%", borderRadius: 999, backgroundColor: "#22c55e" },
-  keterangan: { marginTop: 10, color: "#334155", fontSize: 14 },
-  pesan: { marginTop: 4, color: "#64748b", fontSize: 13 },
-  baris: { flexDirection: "row", gap: 8, marginTop: 16, width: "100%" },
-  item: {
-    flex: 1,
-    alignItems: "center",
-    paddingVertical: 10,
-    borderRadius: 10,
-    backgroundColor: "#f8fafc",
-    borderBottomWidth: 4,
+  gambar: { width: "100%", height: "100%" },
+  ubah: {
+    color: "#ffd84d",
+    fontSize: 12,
+    fontWeight: "700",
+    textAlign: "center",
+    marginTop: 6,
   },
-  itemAngka: { fontSize: 22, fontWeight: "700" },
-  itemLabel: { fontSize: 12, color: "#475569" },
+  galat: { color: "#dc2626", fontSize: 13 },
+  inisial: { fontSize: 38, fontWeight: "800", color: "#1d2b64" },
+  nama: { fontSize: 22, fontWeight: "800", color: "#ffffff" },
+  email: { fontSize: 13, color: "#cbd3ea", marginTop: 4 },
+  stabilo: { backgroundColor: "#ffd84d", paddingVertical: 10, paddingHorizontal: 20 },
+  pesan: { color: "#1d2b64", fontWeight: "700", fontSize: 13 },
+  kartu: { backgroundColor: "#ffffff", borderRadius: 18, padding: 16 },
+  baris: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+  },
+  judul: { fontSize: 15, fontWeight: "700", color: "#0f172a" },
+  persen: { fontSize: 28, fontWeight: "800", color: "#1d2b64" },
+  petak: { flexDirection: "row", gap: 4, marginVertical: 10 },
+  kotak: { flex: 1, height: 18, borderRadius: 5, backgroundColor: "#eceef4" },
+  kotakIsi: { backgroundColor: "#1d2b64" },
+  kecil: { fontSize: 13, color: "#64748b" },
+  kolom: { flex: 1, alignItems: "center" },
+  angka: { fontSize: 26, fontWeight: "800" },
+  panah: { fontSize: 28, color: "#94a3b8" },
   logout: {
-    backgroundColor: "#dc2626",
-    borderRadius: 12,
+    borderWidth: 1.5,
+    borderColor: "#dc2626",
+    borderRadius: 14,
     paddingVertical: 14,
     alignItems: "center",
   },
-  logoutText: { color: "#fff", fontSize: 16, fontWeight: "700" },
+  logoutText: { color: "#dc2626", fontSize: 15, fontWeight: "700" },
 });

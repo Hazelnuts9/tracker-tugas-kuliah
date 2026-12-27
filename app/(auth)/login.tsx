@@ -1,13 +1,15 @@
 import { supabase } from "@/lib/supabase";
+import { SymbolView } from "expo-symbols";
 import { useState } from "react";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
+  Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
-  TouchableOpacity,
   View,
 } from "react-native";
 
@@ -18,6 +20,7 @@ export default function LoginScreen() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [isRegistering, setIsRegistering] = useState(false);
+  const [lihatPassword, setLihatPassword] = useState(false);
 
   const handleSubmit = async () => {
     if (loading) return; // cegah double submit
@@ -51,8 +54,6 @@ export default function LoginScreen() {
         });
         if (error) throw error;
 
-        // Jika "Confirm email" aktif, session null -> user harus verifikasi dulu.
-        // Jika nonaktif, session langsung ada dan guard akan mengarahkan masuk.
         setMessage(
           data.session
             ? "Pendaftaran berhasil!"
@@ -73,127 +74,216 @@ export default function LoginScreen() {
     }
   };
 
+  function gantiMode(daftar: boolean) {
+    if (loading) return;
+    setIsRegistering(daftar);
+    setMessage("");
+  }
+
   return (
     <KeyboardAvoidingView
-      style={styles.container}
+      style={styles.layar}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
-      <View style={styles.card}>
-        <Text style={styles.title}>
-          {isRegistering ? "Buat Akun" : "Selamat Datang"}
-        </Text>
-        <Text style={styles.subtitle}>
-          {isRegistering
-            ? "Daftar untuk mulai mencatat tugas"
-            : "Masuk untuk melihat tugas kuliahmu"}
-        </Text>
+      <ScrollView
+        contentContainerStyle={styles.isi}
+        keyboardShouldPersistTaps="handled"
+      >
+        <View style={styles.header}>
+          <View style={styles.lingkaranBesar} />
+          <View style={styles.lingkaranKecil} />
+          <Text style={styles.judul}>
+            {isRegistering
+              ? "Mulai catat\ntugasmu"
+              : "Deadline aman,\nhati tenang"}
+          </Text>
+          <Text style={styles.subjudul}>Tracker tugas kuliah</Text>
+        </View>
 
-        {isRegistering && (
+        <View style={styles.kartu}>
+          {/* Pilihan Masuk / Daftar */}
+          <View style={styles.tab}>
+            {[false, true].map((daftar) => (
+              <Pressable
+                key={String(daftar)}
+                onPress={() => gantiMode(daftar)}
+                style={[
+                  styles.tabItem,
+                  isRegistering === daftar && styles.tabAktif,
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.tabTeks,
+                    isRegistering === daftar && styles.tabTeksAktif,
+                  ]}
+                >
+                  {daftar ? "Daftar" : "Masuk"}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+
+          {isRegistering && (
+            <TextInput
+              style={styles.input}
+              placeholder="Nama lengkap"
+              placeholderTextColor="#8a93b2"
+              autoCapitalize="words"
+              value={nama}
+              onChangeText={setNama}
+              editable={!loading}
+            />
+          )}
+
           <TextInput
             style={styles.input}
-            placeholder="Nama lengkap"
-            placeholderTextColor="#9CA3AF"
-            autoCapitalize="words"
-            value={nama}
-            onChangeText={setNama}
+            placeholder="Email"
+            placeholderTextColor="#8a93b2"
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoCorrect={false}
+            value={email}
+            onChangeText={setEmail}
             editable={!loading}
           />
-        )}
 
-        <TextInput
-          style={styles.input}
-          placeholder="Email"
-          placeholderTextColor="#9CA3AF"
-          keyboardType="email-address"
-          autoCapitalize="none"
-          autoCorrect={false}
-          value={email}
-          onChangeText={setEmail}
-          editable={!loading}
-        />
+          <View>
+            <TextInput
+              style={[styles.input, { paddingRight: 52 }]}
+              placeholder="Password"
+              placeholderTextColor="#8a93b2"
+              secureTextEntry={!lihatPassword}
+              autoCapitalize="none"
+              value={password}
+              onChangeText={setPassword}
+              editable={!loading}
+            />
+            <Pressable
+              style={styles.mata}
+              onPress={() => setLihatPassword(!lihatPassword)}
+              accessibilityLabel="Tampilkan atau sembunyikan password"
+            >
+              <SymbolView
+                name={
+                  lihatPassword
+                    ? {
+                        ios: "eye.slash",
+                        android: "visibility_off",
+                        web: "visibility_off",
+                      }
+                    : { ios: "eye", android: "visibility", web: "visibility" }
+                }
+                tintColor="#1d2b64"
+                size={22}
+              />
+            </Pressable>
+          </View>
 
-        <TextInput
-          style={styles.input}
-          placeholder="Password"
-          placeholderTextColor="#9CA3AF"
-          secureTextEntry
-          autoCapitalize="none"
-          value={password}
-          onChangeText={setPassword}
-          editable={!loading}
-        />
+          {!!message && <Text style={styles.pesan}>{message}</Text>}
 
-        {!!message && <Text style={styles.message}>{message}</Text>}
-
-        <TouchableOpacity
-          style={[styles.button, loading && styles.buttonDisabled]}
-          onPress={handleSubmit}
-          disabled={loading}
-        >
-          {loading ? (
-            <ActivityIndicator color="#fff" />
-          ) : (
-            <Text style={styles.buttonText}>
-              {isRegistering ? "Daftar" : "Masuk"}
-            </Text>
-          )}
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          disabled={loading}
-          onPress={() => {
-            setIsRegistering(!isRegistering);
-            setMessage("");
-          }}
-        >
-          <Text style={styles.link}>
-            {isRegistering
-              ? "Sudah punya akun? Masuk"
-              : "Belum punya akun? Daftar di sini"}
-          </Text>
-        </TouchableOpacity>
-      </View>
+          <Pressable
+            style={({ pressed }) => [
+              styles.tombol,
+              (pressed || loading) && { opacity: 0.7 },
+            ]}
+            onPress={handleSubmit}
+            disabled={loading}
+          >
+            {loading ? (
+              <ActivityIndicator color="#1d2b64" />
+            ) : (
+              <Text style={styles.tombolTeks}>
+                {isRegistering ? "Buat akun" : "Masuk"}
+              </Text>
+            )}
+          </Pressable>
+        </View>
+      </ScrollView>
     </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#0F172A",
-    justifyContent: "center",
-    alignItems: "center",
+  layar: { flex: 1, backgroundColor: "#eef1f8" },
+  isi: { flexGrow: 1, paddingBottom: 32 },
+  header: {
+    backgroundColor: "#1d2b64",
+    paddingTop: 96,
+    paddingBottom: 72,
+    paddingHorizontal: 28,
+    borderBottomLeftRadius: 36,
+    borderBottomRightRadius: 36,
+    overflow: "hidden",
+  },
+  lingkaranBesar: {
+    position: "absolute",
+    width: 200,
+    height: 200,
+    borderRadius: 100,
+    backgroundColor: "#ffc857",
+    top: -70,
+    right: -60,
+  },
+  lingkaranKecil: {
+    position: "absolute",
+    width: 70,
+    height: 70,
+    borderRadius: 35,
+    borderWidth: 12,
+    borderColor: "#ff7a6b",
+    top: 120,
+    right: 30,
+  },
+  judul: { color: "#ffffff", fontSize: 34, lineHeight: 42, fontWeight: "800" },
+  subjudul: { color: "#cbd3ea", fontSize: 15, marginTop: 10 },
+  kartu: {
+    backgroundColor: "#ffffff",
+    marginHorizontal: 20,
+    marginTop: -36,
+    borderRadius: 24,
     padding: 20,
-  },
-  card: {
-    width: "100%",
-    maxWidth: 420,
-    backgroundColor: "#1E293B",
-    borderRadius: 16,
-    padding: 24,
     gap: 12,
+    elevation: 4,
   },
-  title: { fontSize: 26, fontWeight: "700", color: "#FFFFFF" },
-  subtitle: { fontSize: 14, color: "#94A3B8", marginBottom: 8 },
+  tab: {
+    flexDirection: "row",
+    backgroundColor: "#eef1f8",
+    borderRadius: 14,
+    padding: 4,
+  },
+  tabItem: {
+    flex: 1,
+    alignItems: "center",
+    paddingVertical: 10,
+    borderRadius: 11,
+  },
+  tabAktif: { backgroundColor: "#1d2b64" },
+  tabTeks: { color: "#5b6485", fontWeight: "600" },
+  tabTeksAktif: { color: "#ffffff" },
   input: {
-    backgroundColor: "#0F172A",
-    borderWidth: 1,
-    borderColor: "#334155",
-    borderRadius: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    fontSize: 16,
-    color: "#FFFFFF",
-  },
-  message: { color: "#FBBF24", fontSize: 13 },
-  button: {
-    backgroundColor: "#2563EB",
-    borderRadius: 10,
+    backgroundColor: "#eef1f8",
+    borderRadius: 14,
+    paddingHorizontal: 16,
     paddingVertical: 14,
+    fontSize: 16,
+    color: "#0f172a",
+  },
+  mata: {
+    position: "absolute",
+    right: 6,
+    top: 0,
+    bottom: 0,
+    justifyContent: "center",
+    paddingHorizontal: 10,
+  },
+  pesan: { color: "#b45309", fontSize: 13 },
+  tombol: {
+    backgroundColor: "#ffc857",
+    borderRadius: 14,
+    paddingVertical: 16,
     alignItems: "center",
     marginTop: 4,
   },
-  buttonDisabled: { opacity: 0.6 },
-  buttonText: { color: "#FFFFFF", fontSize: 16, fontWeight: "600" },
-  link: { color: "#60A5FA", textAlign: "center", marginTop: 8 },
+  tombolTeks: { color: "#1d2b64", fontSize: 16, fontWeight: "800" },
 });
