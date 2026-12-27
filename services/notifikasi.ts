@@ -195,7 +195,7 @@ export async function jadwalkanAlarmHarian(
     identifier: ID_ALARM_HARIAN,
     content: {
       title: "Cek tugasmu hari ini 📚",
-      body: "Buka Tracker dan lihat deadline yang mendekat.",
+      body: "Buka Si Tenggat dan lihat deadline yang mendekat.",
       sound: true,
       data: { screen: "/" },
     },

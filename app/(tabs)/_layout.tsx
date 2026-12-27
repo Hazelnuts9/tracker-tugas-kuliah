@@ -24,7 +24,7 @@ export default function TabLayout() {
         name="index"
         options={{
           title: "Tugas Kuliah",
-          headerTitle: "Tracker Tugas & Deadline",
+          headerTitle: "Si Tenggat",
           tabBarIcon: ({ color }) => (
             <SymbolView
               name={{

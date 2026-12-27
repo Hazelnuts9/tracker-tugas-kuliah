@@ -97,7 +97,7 @@ export default function LoginScreen() {
               ? "Mulai catat\ntugasmu"
               : "Deadline aman,\nhati tenang"}
           </Text>
-          <Text style={styles.subjudul}>Tracker tugas kuliah</Text>
+          <Text style={styles.subjudul}>Si Tenggat</Text>
         </View>
 
         <View style={styles.kartu}>
