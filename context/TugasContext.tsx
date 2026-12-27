@@ -1,3 +1,5 @@
+import { useAuth } from "@/context/AuthContext";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { hapusEventKalender } from "@/services/kalender";
 import {
   batalkanPengingatTugas,
@@ -7,7 +9,7 @@ import { ambilTugasDariApi } from "@/services/tugasService";
 import type { Lampiran } from "@/types/lampiran";
 import { Tugas } from "@/types/tugas";
 import { getStatusBerikutnya } from "@/utils/status";
-import { createContext, ReactNode, useContext, useState } from "react";
+import { createContext, ReactNode, useContext, useEffect, useState } from "react";
 
 const dataAwal: Tugas[] = [
   {
@@ -119,6 +121,7 @@ const dataAwal: Tugas[] = [
 
 interface TugasContextType {
   daftarTugas: Tugas[];
+  siap: boolean;
   sedangMemuat: boolean;
   pesanError: string;
   tambahTugas: (
@@ -140,6 +143,35 @@ export function TugasProvider({ children }: { children: ReactNode }) {
   const [daftarTugas, setDaftarTugas] = useState<Tugas[]>(dataAwal);
   const [sedangMemuat, setSedangMemuat] = useState(false);
   const [pesanError, setPesanError] = useState("");
+
+  // Simpan data per akun di HP, supaya tidak hilang dan tidak tercampur
+  const { user } = useAuth();
+  const kunci = user ? `tugas:${user.id}` : null;
+  const [kunciTermuat, setKunciTermuat] = useState<string | null>(null);
+
+  useEffect(() => {
+    setKunciTermuat(null);
+    setDaftarTugas(dataAwal);
+    if (!kunci) return;
+    let batal = false;
+    AsyncStorage.getItem(kunci)
+      .then((isi) => {
+        if (batal) return;
+        if (isi) setDaftarTugas(JSON.parse(isi));
+        setKunciTermuat(kunci);
+      })
+      .catch(() => setPesanError("Gagal membaca data tersimpan"));
+    return () => {
+      batal = true;
+    };
+  }, [kunci]);
+
+  useEffect(() => {
+    // Simpan hanya setelah data akun ini selesai dibaca
+    if (kunci && kunci === kunciTermuat) {
+      AsyncStorage.setItem(kunci, JSON.stringify(daftarTugas));
+    }
+  }, [daftarTugas, kunciTermuat, kunci]);
 
   function tambahTugas(
     judul: string,
@@ -231,9 +263,10 @@ export function TugasProvider({ children }: { children: ReactNode }) {
     ambilTugasDariApi(10)
       .then((hasil) => {
         // Buang data API lama (id berawalan "api-"), pasang yang baru di depan
+        // Hanya tambahkan yang belum ada, supaya perubahanmu tidak tertimpa
         setDaftarTugas((lama) => [
-          ...hasil,
-          ...lama.filter((t) => !t.id.startsWith("api-")),
+          ...hasil.filter((h) => !lama.some((t) => t.id === h.id)),
+          ...lama,
         ]);
       })
       .catch((error: Error) => {
@@ -248,6 +281,7 @@ export function TugasProvider({ children }: { children: ReactNode }) {
     <TugasContext.Provider
       value={{
         daftarTugas,
+        siap: kunci !== null && kunci === kunciTermuat,
         sedangMemuat,
         pesanError,
         tambahTugas,

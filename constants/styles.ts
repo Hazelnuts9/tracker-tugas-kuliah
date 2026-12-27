@@ -1,7 +1,7 @@
 import { StyleSheet } from "react-native";
 
 export const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#f5f3ff", padding: 16 },
+  container: { flex: 1, backgroundColor: "#f3f4f8", padding: 16 },
   header: {
     fontSize: 24,
     fontWeight: "bold",
@@ -11,13 +11,13 @@ export const styles = StyleSheet.create({
 
   // Header sapaan (halaman utama)
   heroBox: {
-    backgroundColor: "#4338ca",
+    backgroundColor: "#1d2b64",
     borderRadius: 20,
     padding: 20,
     marginBottom: 14,
   },
   heroSapaan: { fontSize: 26, fontWeight: "800", color: "white" },
-  heroRingkasan: { fontSize: 14, color: "#c7d2fe", marginTop: 4 },
+  heroRingkasan: { fontSize: 14, color: "#cbd3ea", marginTop: 4 },
 
   // Kartu fokus (tugas terdekat)
   fokusCard: {
@@ -26,12 +26,12 @@ export const styles = StyleSheet.create({
     padding: 16,
     marginBottom: 14,
     borderWidth: 1.5,
-    borderColor: "#c7d2fe",
+    borderColor: "#cbd3ea",
   },
   fokusLabel: {
     fontSize: 12,
     fontWeight: "700",
-    color: "#4338ca",
+    color: "#1d2b64",
     marginBottom: 6,
   },
   fokusJudul: { fontSize: 18, fontWeight: "bold", color: "#0f172a" },
@@ -51,7 +51,7 @@ export const styles = StyleSheet.create({
     marginHorizontal: 4,
     alignItems: "center",
     elevation: 2,
-    shadowColor: "#4338ca",
+    shadowColor: "#1d2b64",
     shadowOpacity: 0.08,
     shadowRadius: 6,
     shadowOffset: { width: 0, height: 2 },
@@ -60,21 +60,21 @@ export const styles = StyleSheet.create({
 
   searchInput: {
     borderWidth: 1,
-    borderColor: "#c7d2fe",
+    borderColor: "#cbd3ea",
     backgroundColor: "white",
     padding: 12,
     borderRadius: 14,
     marginBottom: 12,
   },
   filterAktif: {
-    backgroundColor: "#e0e7ff",
+    backgroundColor: "#e1e6f7",
     borderRadius: 999,
     paddingHorizontal: 14,
     paddingVertical: 8,
     alignSelf: "flex-start",
     marginBottom: 12,
   },
-  filterAktifText: { fontSize: 12, color: "#3730a3", fontWeight: "600" },
+  filterAktifText: { fontSize: 12, color: "#1d2b64", fontWeight: "600" },
 
   // Kartu tugas
   card: {
@@ -83,7 +83,7 @@ export const styles = StyleSheet.create({
     borderRadius: 16,
     marginBottom: 12,
     elevation: 2,
-    shadowColor: "#4338ca",
+    shadowColor: "#1d2b64",
     shadowOpacity: 0.08,
     shadowRadius: 6,
     shadowOffset: { width: 0, height: 2 },
@@ -112,7 +112,7 @@ export const styles = StyleSheet.create({
 
   // Tombol
   tombol: {
-    backgroundColor: "#4338ca",
+    backgroundColor: "#1d2b64",
     padding: 14,
     borderRadius: 14,
     alignItems: "center",
@@ -131,10 +131,10 @@ export const styles = StyleSheet.create({
   },
   inputForm: {
     borderWidth: 1,
-    borderColor: "#c7d2fe",
+    borderColor: "#cbd3ea",
     backgroundColor: "white",
-    padding: 10,
-    borderRadius: 12,
+    padding: 14,
+    borderRadius: 14,
     marginBottom: 12,
   },
   errorText: { color: "#ef4444", marginBottom: 12 },
@@ -147,7 +147,20 @@ export const styles = StyleSheet.create({
     marginBottom: 8,
   },
   detailBaris: { fontSize: 15, color: "#475569", marginBottom: 6 },
-  statAngka: { fontSize: 36, fontWeight: "bold", color: "#4338ca" },
+  statAngka: { fontSize: 56, fontWeight: "800", color: "#1d2b64" },
+  jalur: {
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: "#eceef4",
+    overflow: "hidden",
+  },
+  chipRow: { flexDirection: "row", gap: 8, marginBottom: 16 },
+  chip: {
+    backgroundColor: "#fff3bf",
+    borderRadius: 999,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+  },
   subJudul: {
     fontSize: 16,
     fontWeight: "bold",

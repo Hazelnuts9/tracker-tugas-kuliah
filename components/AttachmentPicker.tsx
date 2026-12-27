@@ -74,12 +74,14 @@ const styles = StyleSheet.create({
   container: { marginVertical: 12 },
   label: { fontSize: 14, fontWeight: "700", marginBottom: 8 },
   button: {
-    backgroundColor: "#222",
+    borderWidth: 1.5,
+    borderStyle: "dashed",
+    borderColor: "#1d2b64",
     padding: 12,
     borderRadius: 10,
     alignItems: "center",
   },
-  buttonText: { color: "#fff", fontWeight: "600" },
+  buttonText: { color: "#1d2b64", fontWeight: "700" },
   kosong: { color: "#888", marginTop: 8, fontSize: 13 },
   item: {
     flexDirection: "row",
