@@ -1,13 +1,11 @@
-import { Link, Tabs } from "expo-router";
+import { Tabs } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { Pressable } from "react-native";
 
 import { useClientOnlyValue } from "@/components/useClientOnlyValue";
 
 // Warna tetap, tidak bergantung tema HP (terang/gelap)
-const WARNA_AKTIF = "#2563eb";
+const WARNA_AKTIF = "#1d2b64";
 const WARNA_TIDAK_AKTIF = "#64748b";
-const WARNA_TEKS = "#0f172a";
 
 export default function TabLayout() {
   return (
@@ -15,6 +13,8 @@ export default function TabLayout() {
       screenOptions={{
         tabBarActiveTintColor: WARNA_AKTIF,
         tabBarInactiveTintColor: WARNA_TIDAK_AKTIF,
+        headerStyle: { backgroundColor: "#1d2b64" },
+        headerTintColor: "#ffffff",
         // Disable the static render of the header on web
         // to prevent a hydration error in React Navigation v6.
         headerShown: useClientOnlyValue(false, true),
@@ -35,20 +35,6 @@ export default function TabLayout() {
               tintColor={color}
               size={28}
             />
-          ),
-          headerRight: () => (
-            <Link href="/modal" asChild>
-              <Pressable style={{ marginRight: 15 }}>
-                {({ pressed }) => (
-                  <SymbolView
-                    name={{ ios: "info.circle", android: "info", web: "info" }}
-                    size={25}
-                    tintColor={WARNA_TEKS}
-                    style={{ opacity: pressed ? 0.5 : 1 }}
-                  />
-                )}
-              </Pressable>
-            </Link>
           ),
         }}
       />

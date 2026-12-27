@@ -1,5 +1,7 @@
+import { GluestackUIProvider } from "@/components/ui/gluestack-ui-provider";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
 import { TugasProvider } from "@/context/TugasContext";
+import "@/global.css";
 import { siapkanChannelAndroid } from "@/services/notifikasi";
 import * as Notifications from "expo-notifications";
 import { Href, Stack, useRouter, useSegments } from "expo-router";
@@ -118,31 +120,30 @@ function Guard() {
         // iOS 26+: header transparan secara bawaan, sehingga isi layar tertarik ke bawahnya.
         // false = isi layar otomatis mulai di bawah header.
         headerTransparent: false,
+        headerStyle: { backgroundColor: "#1d2b64" },
+        headerTintColor: "#ffffff",
         headerBackButtonDisplayMode: "minimal", // hanya tanda panah, tanpa teks "(tabs)"
       }}
     >
       {/* Tab dan login punya tampilan sendiri, jadi header bawaan Stack dimatikan */}
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+      <Stack.Screen name="(auth)/login" options={{ headerShown: false }} />
       <Stack.Screen name="detail/[id]" options={{ title: "Detail Tugas" }} />
       <Stack.Screen name="tambah" options={{ title: "Tambah Tugas" }} />
-      <Stack.Screen name="dashboard" options={{ title: "Dashboard" }} />
       <Stack.Screen name="profile" options={{ title: "Profil" }} />
       <Stack.Screen name="push" options={{ title: "Push Token" }} />
-      <Stack.Screen
-        name="modal"
-        options={{ presentation: "modal", title: "Info" }}
-      />
     </Stack>
   );
 }
 
 export default function RootLayout() {
   return (
-    <AuthProvider>
-      <TugasProvider>
-        <Guard />
-      </TugasProvider>
-    </AuthProvider>
+    <GluestackUIProvider mode="light">
+      <AuthProvider>
+        <TugasProvider>
+          <Guard />
+        </TugasProvider>
+      </AuthProvider>
+    </GluestackUIProvider>
   );
 }

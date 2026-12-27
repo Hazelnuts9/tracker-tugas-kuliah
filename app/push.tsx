@@ -88,7 +88,7 @@ export default function PushScreen() {
         <Text style={styles.detailJudul}>🔔 Push Token</Text>
         <Text style={styles.detailBaris}>{pesan}</Text>
         {token ? (
-          <Text selectable style={[styles.detailBaris, { color: "#3730a3" }]}>
+          <Text selectable style={[styles.detailBaris, { color: "#1d2b64" }]}>
             {token}
           </Text>
         ) : null}
