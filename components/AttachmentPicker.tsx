@@ -13,7 +13,7 @@ function formatUkuran(size?: number) {
   if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`;
   return `${(size / (1024 * 1024)).toFixed(1)} MB`;
 }
-
+// Modul 5 - Document Picker: memilih file lampiran
 export default function AttachmentPicker({ value, onChange }: Props) {
   async function pickDocument() {
     const result = await DocumentPicker.getDocumentAsync({

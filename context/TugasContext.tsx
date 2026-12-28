@@ -10,7 +10,7 @@ import type { Lampiran } from "@/types/lampiran";
 import { Tugas } from "@/types/tugas";
 import { getStatusBerikutnya } from "@/utils/status";
 import { createContext, ReactNode, useContext, useEffect, useState } from "react";
-
+// Modul 1 - Type & Array of Object: daftar tugas dengan struktur tipe Tugas
 const dataAwal: Tugas[] = [
   {
     id: "1",
@@ -144,11 +144,11 @@ export function TugasProvider({ children }: { children: ReactNode }) {
   const [sedangMemuat, setSedangMemuat] = useState(false);
   const [pesanError, setPesanError] = useState("");
 
-  // Simpan data per akun di HP, supaya tidak hilang dan tidak tercampur
+  // Modul 4 - AsyncStorage: data tugas tetap ada setelah aplikasi ditutup
   const { user } = useAuth();
   const kunci = user ? `tugas:${user.id}` : null;
   const [kunciTermuat, setKunciTermuat] = useState<string | null>(null);
-
+// Modul 4 - AsyncStorage: data tugas tetap ada setelah aplikasi ditutup
   useEffect(() => {
     setKunciTermuat(null);
     setDaftarTugas(dataAwal);
@@ -255,7 +255,7 @@ export function TugasProvider({ children }: { children: ReactNode }) {
     setDaftarTugas(daftarTugas.filter((t) => t.id !== id));
   }
 
-  // Ambil tugas dari API memakai .then() / .catch() / .finally()
+  // Modul 3 - then/catch: memproses hasil API dan menangani error
   function muatDariApi() {
     setSedangMemuat(true);
     setPesanError("");

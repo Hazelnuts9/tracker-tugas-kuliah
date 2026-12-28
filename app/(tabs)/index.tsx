@@ -17,7 +17,7 @@ import {
   View,
 } from "react-native";
 
-// Custom function: hitung jumlah tugas per status (primitive loop for)
+// Modul 1 - Custom Function & Loop: menghitung jumlah tugas sesuai status
 function hitungStatus(daftar: Tugas[], status: StatusTugas): number {
   let total = 0;
   for (let i = 0; i < daftar.length; i++) {
@@ -96,7 +96,7 @@ export default function Index() {
     user?.user_metadata?.full_name ||
     user?.email?.split("@")[0] ||
     "";
-
+// Modul 2 - useState & useEffect: menyimpan data layar dan menjalankan aksi otomatis
   const [kataKunci, setKataKunci] = useState("");
   const [filterStatus, setFilterStatus] = useState<StatusTugas | null>(null);
 
@@ -274,7 +274,7 @@ export default function Index() {
                   {bulan ?? ""}
                 </Text>
               </View>
-
+{/* Modul 1 - Inline Style: gaya ditulis langsung pada komponen */}
               <View style={{ flex: 1 }}>
                 <Text style={[s.judul, selesai && s.coret]} numberOfLines={2}>
                   {item.judul}
@@ -313,7 +313,7 @@ export default function Index() {
     </View>
   );
 }
-
+// Modul 1 - External Style: gaya tampilan dikumpulkan dalam StyleSheet
 const s = StyleSheet.create({
   layar: { flex: 1, backgroundColor: "#eef1f8" },
   isi: { padding: 16, paddingBottom: 96 },

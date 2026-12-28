@@ -1,3 +1,4 @@
+//type dan array of object
 import type { Lampiran } from "./lampiran";
 
 export type StatusTugas = "belum" | "proses" | "selesai";

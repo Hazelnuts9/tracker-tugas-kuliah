@@ -43,7 +43,7 @@ function Guard() {
   const tertunda = useRef<Href | null>(null);
   // mencegah respons yang sama diproses dua kali
   const terakhirDiproses = useRef<string | null>(null);
-
+// Modul 2 - Navigasi replace: arahkan pengguna sesuai status login
   useEffect(() => {
     if (isLoading) return; // jangan redirect saat loading
     const inAuthGroup = segments[0] === "(auth)";

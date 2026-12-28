@@ -46,7 +46,7 @@ export default function Profile() {
           ? "Sudah lebih dari separuh, lanjutkan! 💪"
           : "Ayo mulai dicicil pelan-pelan 🚀";
 
-  // Foto profil disimpan di HP, terpisah untuk tiap akun
+ // Modul 5 - Image Picker: memilih foto profil dari galeri
   const [foto, setFoto] = useState<string | null>(null);
   const [pesanFoto, setPesanFoto] = useState("");
   const kunciFoto = `foto-profil:${user?.id ?? "tamu"}`;

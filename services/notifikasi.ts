@@ -207,7 +207,7 @@ export async function jadwalkanAlarmHarian(
     },
   });
 }
-
+// Modul 6 - Notifikasi lokal: pengingat H-1 dan 1 jam sebelum deadline
 export async function batalkanAlarmHarian(): Promise<void> {
   if (Platform.OS === "web") return;
   try {

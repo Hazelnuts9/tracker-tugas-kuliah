@@ -12,7 +12,7 @@ const daftarMatkul: string[] = [
   "Kecerdasan Buatan",
   "Etika Profesi",
 ];
-
+// Modul 3 - Promise: resolve jika server menjawab, reject jika gagal atau timeout
 // Custom Promise dengan resolve() dan reject():
 // batalkan permintaan kalau server tidak menjawab dalam batas waktu
 function fetchDenganTimeout(url: string, batasMs: number): Promise<Response> {
